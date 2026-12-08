@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const apiUrl = (path) => `${apiBaseUrl}${path}`;
+
 const foodIcons = {
   margherita: "🍕",
   "crispy-chicken": "🍔",
@@ -25,7 +28,7 @@ function App() {
     const controller = new AbortController();
     async function loadMenu() {
       try {
-        const response = await fetch("/api/menu", { signal: controller.signal });
+        const response = await fetch(apiUrl("/api/menu"), { signal: controller.signal });
         if (!response.ok) throw new Error("The menu is currently unavailable.");
         const items = await response.json();
         setMenu(items);
@@ -76,7 +79,7 @@ function App() {
 
     setSubmitting(true);
     try {
-      const response = await fetch("/api/orders", {
+      const response = await fetch(apiUrl("/api/orders"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
